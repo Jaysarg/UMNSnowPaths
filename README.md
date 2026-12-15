@@ -1,4 +1,4 @@
-<img width="1810" height="1182" alt="image" src="https://github.com/user-attachments/assets/b0c281a1-f94b-4885-b35c-eafc3e719be0" />
+![Route animation demo](map_stuff/snow_clearing_map.gif)
 
 This repo is my implementation of a heuristic tiered rural postman problem to use in the context of finding the optimal route to shovel snow giving priority to more traveled paths
 
