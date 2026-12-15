@@ -7,6 +7,7 @@
 import csv
 import networkx as nx
 from itertools import combinations
+from datetime import datetime, timedelta
 
 def read_data_to_list(filePath):
     with open(filePath, "r") as f:
@@ -142,6 +143,35 @@ def solveTwoTier(graph, depot):
     return fullTour, fullDist
 
 
+def write_path_to_file(G, solvedPath, fileName):
+    with open(fileName, 'w') as file:
+            file.write("startNode, endNode, distance(ft)\n")
+            for edge in solvedPath:
+                edgeData = G.get_edge_data(edge[0], edge[1])
+                file.write(str(edge[0]))
+                file.write(', ')
+                file.write(str(edge[1]))
+                file.write(', ')
+                file.write(str(edgeData['distance']))
+                file.write('\n')
+
+def make_animation_CSV(G, solvedPath, fileName):
+    baseTime = datetime(2026, 1, 1, 0, 0, 0)
+    currTime = baseTime
+    spdFTperSec = 4.0
+
+    with open(fileName, "w", newline= "") as file:
+        writer = csv.writer(file)
+        writer.writerow(["step", "u", "v", "distance", "start_time", "end_time", "wkt"])
+        for step, (u, v) in enumerate(solvedPath, start = 1):
+            dist = G[u][v]["distance"]
+            dur = timedelta(seconds= dist / spdFTperSec)
+            endTime = currTime + dur
+            x1, y1 = node_coords[u]
+            x2, y2 = node_coords[v]
+            wkt = f"LINESTRING ({x1} {y1}, {x2} {y2})"
+            writer.writerow([step, u, v, dist, currTime.isoformat(), endTime.isoformat(), wkt])
+            currTime = endTime            
 
 
 def main() -> None:
@@ -151,16 +181,10 @@ def main() -> None:
     print('the optimal 3 teir solution distance is ', solvedPathDist, ' feet')
     print('the optimal 2 teir solution distance is ', solvedPath2teirDist, ' feet')
     print('the sum of all paths without a rout is ', G.size(weight= 'distance'), ' feet')
-    with open('three_teir.csv', 'w') as file:
-        file.write("startNode, endNode, distance(ft)\n")
-        for edge in solvedPath:
-            edgeData = G.get_edge_data(edge[0], edge[1])
-            file.write(str(edge[0]))
-            file.write(', ')
-            file.write(str(edge[1]))
-            file.write(', ')
-            file.write(str(edgeData['distance']))
-            file.write('\n')
+    make_animation_CSV(G, solvedPath, "animation.csv")
+    write_path_to_file(G, solvedPath, "three_tierd_path.csv")
+    write_path_to_file(G, solvedPath2teir, "two_tier_path.csv")
+
 
 
 
